@@ -62,7 +62,7 @@
   // Contact form
   // Primary: Web3Forms (https://web3forms.com). Put the access key Hessel received by e-mail here.
   // While the key is empty, the form falls back to FormSubmit (https://formsubmit.co).
-  const WEB3FORMS_KEY = '';
+  const WEB3FORMS_KEY = '53ac5003-cc60-4fba-8abd-787036985014';
   const CONTACT_EMAIL = 'hoornstrastudio@gmail.com';
   const form = document.getElementById('contactForm');
   const note = document.getElementById('formNote');
