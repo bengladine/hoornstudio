@@ -59,8 +59,10 @@
     btn.addEventListener('click', () => { interest.value = btn.dataset.interest; });
   });
 
-  // Contact form -> sent via FormSubmit (https://formsubmit.co) to Hessel's inbox.
-  // The first submission triggers a one-time activation e-mail to this address.
+  // Contact form
+  // Primary: Web3Forms (https://web3forms.com). Put the access key Hessel received by e-mail here.
+  // While the key is empty, the form falls back to FormSubmit (https://formsubmit.co).
+  const WEB3FORMS_KEY = '';
   const CONTACT_EMAIL = 'hoornstrastudio@gmail.com';
   const form = document.getElementById('contactForm');
   const note = document.getElementById('formNote');
@@ -69,6 +71,24 @@
     const subject = `${d.get('interesse')} — ${d.get('naam')}`;
     const body = `${d.get('bericht')}\n\n—\n${d.get('naam')}\n${d.get('email')}`;
     return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+  const send = async (d) => {
+    const subject = `Hoorn Studio: ${d.get('interesse')} — ${d.get('naam')}`;
+    const fields = { naam: d.get('naam'), email: d.get('email'), interesse: d.get('interesse'), bericht: d.get('bericht') };
+    const url = WEB3FORMS_KEY ? 'https://api.web3forms.com/submit' : `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+    const payload = WEB3FORMS_KEY
+      ? { access_key: WEB3FORMS_KEY, subject, from_name: 'Hoorn Studio website', replyto: d.get('email'), ...fields }
+      : { ...fields, _subject: subject, _template: 'table', _captcha: 'false' };
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || String(json.success) === 'false') {
+      console.warn('Contactformulier:', res.status, json);
+      throw new Error(json.message || `HTTP ${res.status}`);
+    }
   };
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -85,21 +105,7 @@
     submitBtn.disabled = true;
     note.textContent = 'Bezig met versturen…';
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          naam: d.get('naam'),
-          email: d.get('email'),
-          interesse: d.get('interesse'),
-          bericht: d.get('bericht'),
-          _subject: `Hoorn Studio: ${d.get('interesse')} — ${d.get('naam')}`,
-          _template: 'table',
-          _captcha: 'false',
-        }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok || String(json.success) === 'false') throw new Error(json.message || 'send failed');
+      await send(d);
       form.reset();
       note.textContent = 'Bedankt! Je bericht is verstuurd — ik neem snel contact met je op.';
     } catch (err) {
