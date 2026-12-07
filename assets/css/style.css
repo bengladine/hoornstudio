@@ -86,9 +86,16 @@ strong { font-weight: 600; }
   transition: background .4s, padding .4s, border-color .4s;
   border-bottom: 1px solid transparent;
 }
-.site-header.scrolled {
+/* Blur lives on a pseudo-element: backdrop-filter on the header itself would
+   trap the fixed mobile menu inside the header box. */
+.site-header::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
   background: rgba(15, 14, 12, .82);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  opacity: 0; transition: opacity .4s;
+}
+.site-header.scrolled::before { opacity: 1; }
+.site-header.scrolled {
   padding-block: .75rem;
   border-color: var(--line);
 }
