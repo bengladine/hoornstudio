@@ -59,11 +59,18 @@
     btn.addEventListener('click', () => { interest.value = btn.dataset.interest; });
   });
 
-  // Contact form -> opens mail client with a prefilled message
+  // Contact form -> sent via FormSubmit (https://formsubmit.co) to Hessel's inbox.
+  // The first submission triggers a one-time activation e-mail to this address.
   const CONTACT_EMAIL = 'hoornstrastudio@gmail.com';
   const form = document.getElementById('contactForm');
   const note = document.getElementById('formNote');
-  form.addEventListener('submit', (e) => {
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const mailtoFallback = (d) => {
+    const subject = `${d.get('interesse')} — ${d.get('naam')}`;
+    const body = `${d.get('bericht')}\n\n—\n${d.get('naam')}\n${d.get('email')}`;
+    return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     let ok = true;
     form.querySelectorAll('[required]').forEach((f) => {
@@ -73,10 +80,33 @@
     });
     if (!ok) { note.textContent = 'Vul alle velden correct in, aub.'; return; }
     const d = new FormData(form);
-    const subject = `${d.get('interesse')} — ${d.get('naam')}`;
-    const body = `${d.get('bericht')}\n\n—\n${d.get('naam')}\n${d.get('email')}`;
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    note.textContent = 'Je e-mailprogramma wordt geopend. Bedankt voor je bericht!';
+    if (d.get('_honey')) return; // spam bot
+
+    submitBtn.disabled = true;
+    note.textContent = 'Bezig met versturen…';
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          naam: d.get('naam'),
+          email: d.get('email'),
+          interesse: d.get('interesse'),
+          bericht: d.get('bericht'),
+          _subject: `Hoorn Studio: ${d.get('interesse')} — ${d.get('naam')}`,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || String(json.success) === 'false') throw new Error(json.message || 'send failed');
+      form.reset();
+      note.textContent = 'Bedankt! Je bericht is verstuurd — ik neem snel contact met je op.';
+    } catch (err) {
+      note.innerHTML = `Versturen lukte niet. <a href="${mailtoFallback(d)}">Stuur je bericht via e-mail</a>.`;
+    } finally {
+      submitBtn.disabled = false;
+    }
   });
 
   // Year
