@@ -139,6 +139,7 @@ strong { font-weight: 600; }
   margin-bottom: 1.6rem;
 }
 .hero h1 { font-size: clamp(3.6rem, 10vw, 9rem); line-height: .92; margin-bottom: 2rem; }
+.hero h1.h1-page { font-size: clamp(2.8rem, 6.5vw, 5.8rem); line-height: 1; }
 .hero-lead { max-width: 34ch; font-size: clamp(1.05rem, 1.5vw, 1.25rem); color: var(--cream-2); }
 .hero-cta { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2.2rem; }
 .hero-photo { margin: 0; position: relative; }

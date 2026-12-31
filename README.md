@@ -6,6 +6,7 @@ Statische site (HTML/CSS/JS, geen build nodig). Open `index.html` lokaal om te b
 
 ## Structuur
 - `index.html` — alle inhoud (Over mij, Tarieven, Online coaching, Songwriting, Mix & mastering, Contact)
+- `gitaarles-kortrijk.html` — landingspagina gitaarles regio Kortrijk (prijzen en contactformulier staan ook in `index.html`; pas ze op beide plaatsen aan)
 - `assets/css/style.css` — styling (kleuren bovenaan in `:root`)
 - `assets/js/main.js` — animaties, mobiel menu, contactformulier (opent mailprogramma; adres in `CONTACT_EMAIL`)
 - `assets/img/` — foto's
